@@ -88,8 +88,11 @@ namespace CodeReviewStand
                     MessageBox.Show("Введите логин и пароль!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-                if (Program.Db.CheckUser(txtLogin.Text, txtPassword.Text, out string role))
+                if (Program.Db.CheckUser(txtLogin.Text, txtPassword.Text, out string role, out int userId))
                 {
+                    Program.CurrentUserId = userId;
+                    Program.CurrentUserRole = role;
+                    Program.CurrentUserLogin = txtLogin.Text;
                     var main = new MainForm();
                     main.Show();
                     this.Hide();

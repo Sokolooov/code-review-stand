@@ -46,11 +46,11 @@ namespace CodeReviewStand
             var btnProfile = CreateMenuButton("👤  Профиль", 270);
             var btnExit = CreateMenuButton("🚪  Выход", 500);
 
-            btnHome.Click += (s, e) => ShowHome();
-            btnSend.Click += (s, e) => MessageBox.Show("Раздел в разработке");
-            btnMyCodes.Click += (s, e) => MessageBox.Show("Раздел в разработке");
-            btnReview.Click += (s, e) => MessageBox.Show("Раздел в разработке");
-            btnProfile.Click += (s, e) => MessageBox.Show("Раздел в разработке");
+            btnHome.Click += (s, e) => { SetActiveButton(btnHome); ShowHome(); };
+            btnSend.Click += (s, e) => { SetActiveButton(btnSend); LoadControl(new SendCodeForm()); };
+            btnMyCodes.Click += (s, e) => { SetActiveButton(btnMyCodes); LoadControl(new MyCodesForm()); };
+            btnReview.Click += (s, e) => { SetActiveButton(btnReview); LoadControl(new ReviewForm()); };
+            btnProfile.Click += (s, e) => { SetActiveButton(btnProfile); LoadControl(new ProfileForm()); };
             btnExit.Click += (s, e) => { this.Close(); new LoginForm().Show(); };
 
             sidebar.Controls.AddRange(new Control[] { lblMenu, btnHome, btnSend, btnMyCodes, btnReview, btnProfile, btnExit });
@@ -66,6 +66,26 @@ namespace CodeReviewStand
             this.Controls.Add(contentPanel);
 
             ShowHome();
+        }
+
+        private void LoadControl(UserControl control)
+        {
+            contentPanel.Controls.Clear();
+            contentPanel.Controls.Add(control);
+        }
+
+        private void SetActiveButton(Button activeBtn)
+        {
+            foreach (Control ctrl in sidebar.Controls)
+            {
+                if (ctrl is Button btn)
+                {
+                    btn.BackColor = Color.Transparent;
+                    btn.ForeColor = Color.FromArgb(180, 180, 180);
+                }
+            }
+            activeBtn.BackColor = Color.FromArgb(24, 95, 165);
+            activeBtn.ForeColor = Color.White;
         }
 
         private Button CreateMenuButton(string text, int y, bool active = false)
@@ -113,6 +133,54 @@ namespace CodeReviewStand
                 Size = new Size(300, 30),
                 ForeColor = Color.FromArgb(30, 30, 40)
             };
+
+            var recentCodes = Program.Db.GetRecentCodes();
+            int yPos = 250;
+            foreach (var code in recentCodes)
+            {
+                var rowPanel = new Panel
+                {
+                    Location = new Point(30, yPos),
+                    Size = new Size(640, 40),
+                    BackColor = Color.White,
+                    BorderStyle = BorderStyle.FixedSingle
+                };
+
+                var lblCodeName = new Label
+                {
+                    Text = code.Title,
+                    Font = new Font("Segoe UI", 10),
+                    Location = new Point(10, 10),
+                    Size = new Size(300, 20),
+                    ForeColor = Color.FromArgb(30, 30, 40)
+                };
+
+                var lblDate = new Label
+                {
+                    Text = code.CreatedAt.Substring(0, 10),
+                    Font = new Font("Segoe UI", 9),
+                    Location = new Point(320, 10),
+                    Size = new Size(120, 20),
+                    ForeColor = Color.Gray
+                };
+
+                var statusColor = code.Status == "Одобрено" ? Color.FromArgb(59, 109, 17) :
+                                  code.Status == "Отклонено" ? Color.FromArgb(163, 45, 45) :
+                                  Color.FromArgb(24, 95, 165);
+
+                var lblStatus = new Label
+                {
+                    Text = code.Status,
+                    Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                    Location = new Point(460, 10),
+                    Size = new Size(150, 20),
+                    ForeColor = statusColor
+                };
+
+                rowPanel.Controls.AddRange(new Control[] { lblCodeName, lblDate, lblStatus });
+                contentPanel.Controls.Add(rowPanel);
+                yPos += 45;
+            }
 
             contentPanel.Controls.AddRange(new Control[] { lblTitle, cardPending, cardApproved, cardRejected, lblRecent });
         }
